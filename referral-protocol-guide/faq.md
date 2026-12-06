@@ -90,6 +90,10 @@ It adds timelocked selector routes for the new facets, swaps the transfer hook t
 
 Two accounts cannot refer each other on one chain, and when it happens across two chains before the registries have talked, the earlier key dissolves the pair the moment a sync lands; anyone can send that sync and our courier does. The two can earn on each other only until then. See [Mutual Referrals Across Two Chains Earn Until a Sync Lands](safety-and-known-findings.md#mutual-referrals-across-two-chains-earn-until-a-sync-lands).
 
+### Did the Registry Address Change?
+
+Yes. On 2026-12-05 every vault moved to a new registry on its chain, `ReferralRegistryV2`, with the records of the old one copied over. Its functions, events and errors keep the old names and signatures, so an integration needs only the new address; read it from the vault with `getReferralRegistry()` rather than hardcoding it. See [The Registry](architecture.md#the-registry) and [Addresses](addresses.md).
+
 ## Safety Questions
 
 ### What Can the Operator Change, and With What Notice?
@@ -106,7 +110,7 @@ No accepted finding lets anyone take another party's money; where a finding cost
 
 ### Where Do I Find the Addresses?
 
-In the vault repository's configuration records, never in prose: the vault diamonds, USD tokens, CCIP routers, the four registries, the hub and the reader are live and verified, and the vault facet rows are filled once the selector rounds execute on the vaults. Read an address from its file and check it with `cast code` before you use it. See [Addresses](addresses.md).
+In the vault repository's configuration records, never in prose: the vault diamonds, USD tokens, CCIP routers, the four registries, the hub and the reader are live and verified (the registries are the four that replaced the first ones on 2026-12-05), and so are the vault facets listed there. Read an address from its file and check it with `cast code` before you use it. See [Addresses](addresses.md).
 
 ### Conclusion
 

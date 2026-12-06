@@ -63,8 +63,8 @@ const linkIgnored = recorded !== ZERO && recorded.toLowerCase() !== referrerFrom
 ## 2. Validate the referrer before sending
 
 The call reverts on a zero referrer, on the depositor's own address, and on an address the registry refuses: a
-vault, the registry, the hub, or an address whose own referral chain leads back to the depositor. Check the cheap
-cases in the front end.
+vault, the registry, the hub, or an address whose own referral chain leads back to the depositor within the 32
+referrers above it. Check the cheap cases in the front end.
 
 ```javascript
 const registry = new web3.eth.Contract(REGISTRY_ABI, await vault.methods.getReferralRegistry().call());
@@ -106,9 +106,8 @@ const hasRoom = BigInt(totalSupply) + BigInt(amount) <= BigInt(cap);
 const canDeposit = registryAddress !== ZERO && !paused && !depositsDisabled && hasRoom;
 ```
 
-The referral entrypoints need the vault's registry pointer set; until a vault's selector round has executed the
-pointer reads zero and the entrypoints are not routed. The combined variants add the grace period check of the
-Permit2 Deposits guide.
+The referral entrypoints need the vault's registry pointer set, which every live vault has. The combined variants
+add the grace period check of the Permit2 Deposits guide.
 
 ## Errors
 
@@ -117,7 +116,7 @@ Permit2 Deposits guide.
 | `InvalidValue` | The referrer is the zero address. |
 | `SelfReferral` | The referrer is the depositor itself. |
 | `ReferralRegistryNotSet` | The vault's registry pointer is not set yet. |
-| `InvalidReferrer` | The registry refused the referrer: a vault, the registry, the hub, or a referral chain that leads back to the depositor. |
+| `InvalidReferrer` | The registry refused the referrer: a vault, the registry, the hub, or a referral chain that leads back to the depositor within the 32 referrers above the referrer. |
 | `NotAllowedVault` | The vault is not on the registry's allowlist; it never is for a live vault, a sign of a wrong address. |
 
 Plus the plain deposit errors: `DepositsDisabled`, `DepositExceedCap`, `Pausable: paused`, and for the combined
@@ -158,9 +157,11 @@ Same vault address on every chain listed. Everything is 6 decimals.
 | Vault `usdc` | `0x7e1EFF4301defc24936470B30bd1c686D2a295dc` | Ethereum, Base, Arbitrum |
 | Vault `usdt` | `0x7e1EBE1D25367C6D3bC0aA72A1f00fC5320a05d7` | Ethereum, Base, Arbitrum |
 | Vault `usdg` | `0x7E1e77EDE1d3b67ee46d031FC7De9e1379856064` | Ethereum, Arbitrum, Robinhood |
-| Referral registry | `0x294713C98E20F2120261201B7B74079bba2E3617` | Ethereum |
-| Referral registry | `0x15576bCE5a72566EbaeEBaB0D7b560Ef973C5767` | Base |
-| Referral registry | `0x8d2C71eCF741B1A6ca1797Cf6E6B67aC9e234Ad3` | Arbitrum |
-| Referral registry | `0xC97aCd3450e60962E1259e5cFd78Dc99d0D86753` | Robinhood |
+| Referral registry | `0x10784f5d59a6a3f58da1Bcdf6e41be8d85A8Ed3d` | Ethereum |
+| Referral registry | `0xb1413B9f72e856f2aA7a91d68e6bdF00A0149b60` | Base |
+| Referral registry | `0xE7A18B6296670284B78255Db25f3B4c98b885025` | Arbitrum |
+| Referral registry | `0x53Ee1c8476eD5F805866fC48f577BaF756BB50C9` | Robinhood |
 
-Read the registry from the vault with `getReferralRegistry()` rather than hardcoding it.
+Read the registry from the vault with `getReferralRegistry()` rather than hardcoding it. The registries listed here
+replaced the first registry of each chain on 2026-12-05 with the same functions, events and errors and with its
+records copied over; the earlier addresses serve no vault any more.

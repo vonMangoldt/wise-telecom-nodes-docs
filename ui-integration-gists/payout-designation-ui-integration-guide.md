@@ -113,16 +113,20 @@ word being rejected.
 - **The zero address is a valid designation.** It pays the referrer's own address on mainnet.
 - **The hub's own `setPayoutAddress` only moves the mainnet bucket.** Spoke buckets take their designation from
   their own chain.
+- **Designate on the registry the vault names.** Read it with `getReferralRegistry()`. A registry replaced on
+  2026-12-05 still accepts a designation and a push, but no flush carries it; a referrer whose designation the
+  current registry does not show sets it again there.
 
 ## Addresses
 
 | Contract | Address | Chain |
 |---|---|---|
-| Referral registry | `0x15576bCE5a72566EbaeEBaB0D7b560Ef973C5767` | Base (8453) |
-| Referral registry | `0x8d2C71eCF741B1A6ca1797Cf6E6B67aC9e234Ad3` | Arbitrum (42161) |
-| Referral registry | `0xC97aCd3450e60962E1259e5cFd78Dc99d0D86753` | Robinhood (4663) |
-| Referral registry | `0x294713C98E20F2120261201B7B74079bba2E3617` | Ethereum (1) |
+| Referral registry | `0xb1413B9f72e856f2aA7a91d68e6bdF00A0149b60` | Base (8453) |
+| Referral registry | `0xE7A18B6296670284B78255Db25f3B4c98b885025` | Arbitrum (42161) |
+| Referral registry | `0x53Ee1c8476eD5F805866fC48f577BaF756BB50C9` | Robinhood (4663) |
+| Referral registry | `0x10784f5d59a6a3f58da1Bcdf6e41be8d85A8Ed3d` | Ethereum (1) |
 | Referral hub | `0x68D207E22037d1B0764a509C16c08310C539ce94` | Ethereum |
 | `ReferralHubReader` | `0xab91590fe31c0e800454B2f2ba3D4E3a355D3113` | Ethereum |
 
-The hub pays USDC, 6 decimals.
+The hub pays USDC, 6 decimals. The registries listed here replaced the first registry of each chain on 2026-12-05
+with the same functions, events and errors and with its designations copied over.

@@ -226,7 +226,7 @@ For a spoke chain claim check `payoutAddressOf(chainId, referrer)` is nonzero.
 | `InvalidValue` | The referrer is the zero address. |
 | `SelfReferral` | The referrer is the depositor itself. |
 | `ReferralRegistryNotSet` | The vault's registry pointer is not set yet. |
-| `InvalidReferrer` (registry) | The referrer is a vault, the registry, the hub, or an address whose own referral chain leads back to the depositor. |
+| `InvalidReferrer` (registry) | The referrer is a vault, the registry, the hub, or an address whose own referral chain leads back to the depositor within the 32 referrers above it. |
 
 Plus the plain deposit errors (`DepositsDisabled`, `DepositExceedCap`, `Pausable: paused`, and for the combined
 variants `GracePeriodNotElapsed` and `NoInterest`).
@@ -292,12 +292,13 @@ Same vault address on every chain listed. Everything is 6 decimals.
 | Vault `usdc` | `0x7e1EFF4301defc24936470B30bd1c686D2a295dc` | Ethereum, Base, Arbitrum |
 | Vault `usdt` | `0x7e1EBE1D25367C6D3bC0aA72A1f00fC5320a05d7` | Ethereum, Base, Arbitrum |
 | Vault `usdg` | `0x7E1e77EDE1d3b67ee46d031FC7De9e1379856064` | Ethereum, Arbitrum, Robinhood |
-| Referral registry | `0x294713C98E20F2120261201B7B74079bba2E3617` | Ethereum (rank 0) |
-| Referral registry | `0x15576bCE5a72566EbaeEBaB0D7b560Ef973C5767` | Base (rank 1) |
-| Referral registry | `0x8d2C71eCF741B1A6ca1797Cf6E6B67aC9e234Ad3` | Arbitrum (rank 2) |
-| Referral registry | `0xC97aCd3450e60962E1259e5cFd78Dc99d0D86753` | Robinhood (rank 3) |
+| Referral registry | `0x10784f5d59a6a3f58da1Bcdf6e41be8d85A8Ed3d` | Ethereum (rank 0) |
+| Referral registry | `0xb1413B9f72e856f2aA7a91d68e6bdF00A0149b60` | Base (rank 1) |
+| Referral registry | `0xE7A18B6296670284B78255Db25f3B4c98b885025` | Arbitrum (rank 2) |
+| Referral registry | `0x53Ee1c8476eD5F805866fC48f577BaF756BB50C9` | Robinhood (rank 3) |
 | Referral hub | `0x68D207E22037d1B0764a509C16c08310C539ce94` | Ethereum |
 | `ReferralHubReader` | `0xab91590fe31c0e800454B2f2ba3D4E3a355D3113` | Ethereum |
 
-The vault side referral functions become live on each vault once its selector round executes; until then
-`getReferralRegistry()` reads the zero address and the referral entrypoints are not routed.
+The registries listed here replaced the first registry of each chain on 2026-12-05 with the same functions, events
+and errors and with its records copied over; read the registry from the vault with `getReferralRegistry()`.
+The vault side referral functions are live on every vault.

@@ -4,7 +4,7 @@ Every call, view and event a front end needs, for the vaults and for the referra
 
 This chapter is for front end and integration developers. The first part lists the ten vault UI integration guides that exist for the features already live, with the link to each, what your front end does with it and which facet it covers. The second part is the referral system guide in the same shape, written so that it can be published as the next guide beside them, with a reference of every read function and every event at the end.
 
-> Every vault call goes to the vault diamond address of the product on the chain the user is on (the records in `config/vault.<product>.<network>.json`), never to a facet address. Every registry call goes to the registry of the chain the user is on. Every hub and reader call goes to Ethereum mainnet.
+> Every vault call goes to the vault diamond address of the product on the chain the user is on (the records in `config/vault.<product>.<network>.json`), never to a facet address. Every registry call goes to the registry of the chain the user is on, read from the vault with `getReferralRegistry()`; since 2026-12-05 that is the chain's `ReferralRegistryV2`. Every hub and reader call goes to Ethereum mainnet.
 
 ## Part One: The Vault UI Integration Guides
 
@@ -135,7 +135,7 @@ await usd.methods.approve(vaultAddress, amount).send({ from: userAddress });
 await vault.methods.depositWithReferral(amount, referrer).send({ from: userAddress });
 ```
 
-Each is the plain deposit variant with the referrer assignment run first. The call reverts when the referrer is the zero address or the depositor itself, when the vault's registry pointer is not set, and when the registry refuses the referrer (a vault, the registry, the hub, or an address whose own referral chain leads back to the depositor). A depositor who already has a referrer is kept on it and the deposit still succeeds, so read the user's referrer first and show it rather than the link's address when they differ. The Permit2 variants follow the Permit2 Deposits guide for the signature; the only difference is the trailing referrer argument.
+Each is the plain deposit variant with the referrer assignment run first. The call reverts when the referrer is the zero address or the depositor itself, when the vault's registry pointer is not set, and when the registry refuses the referrer (a vault, the registry, the hub, or an address whose own referral chain leads back to the depositor within the 32 referrers above it). A depositor who already has a referrer is kept on it and the deposit still succeeds, so read the user's referrer first and show it rather than the link's address when they differ. The Permit2 variants follow the Permit2 Deposits guide for the signature; the only difference is the trailing referrer argument.
 
 **Check a contract referrer against mainnet.** The registry accepts any referrer address, and every bucket pays that same address on mainnet unless a designation signed by it on the deposit chain redirects it. An externally owned account owns its address everywhere and is fine. A smart wallet that exists on mainnet alone is fine too: it cannot sign on Base, but its Base bucket pays its own address on mainnet, where it does exist. The case to catch is a contract referrer that has code on the deposit chain but none at the same address on mainnet, or another owner there: its commission on that chain pays an address it may not control until it designates from the deposit chain. Before a deposit on Base, Arbitrum or Robinhood read the referrer's code on both chains, warn the user or refuse the link in that case, and tell referrers to share an address they control on every chain, or to deploy their wallet at the same address on mainnet before they share a link.
 
@@ -295,7 +295,7 @@ const canDepositWithReferral = registryAddress !== ZERO && !paused && !depositsD
 const earning = syncEnabled;
 ```
 
-For a spoke chain claim check that `payoutAddressOf(chainId, referrer)` is nonzero. The vault side referral functions become live on each vault once its selector round executes; until then `getReferralRegistry()` reads the zero address and the referral entrypoints are not routed.
+For a spoke chain claim check that `payoutAddressOf(chainId, referrer)` is nonzero. The vault side referral functions are live on every vault, and `getReferralRegistry()` returns the registry the vault consults.
 
 ### Errors:
 
@@ -306,7 +306,7 @@ For a spoke chain claim check that `payoutAddressOf(chainId, referrer)` is nonze
 | `InvalidValue` | The referrer is the zero address. |
 | `SelfReferral` | The referrer is the depositor itself. |
 | `ReferralRegistryNotSet` | The vault's registry pointer is not set yet. |
-| `InvalidReferrer` (from the registry) | The referrer is a vault, the registry, the hub, or an address whose own referral chain leads back to the depositor. |
+| `InvalidReferrer` (from the registry) | The referrer is a vault, the registry, the hub, or an address whose own referral chain leads back to the depositor within the 32 referrers above it. |
 
 The plain deposit errors apply as well: `DepositsDisabled`, `DepositExceedCap`, the pause, and for the combined variants `GracePeriodNotElapsed` and `NoInterest`.
 
@@ -339,6 +339,7 @@ The plain deposit errors apply as well: `DepositsDisabled`, `DepositExceedCap`, 
 * **The current week is never shipped:** only closed weeks travel, and a week becomes claimable only after its envelope is applied at the hub.
 * **A closed week keeps its verdict:** rates can rise when more records arrive, never fall, and nothing already credited is clawed back.
 * **Joining the exit queue ends the referrer's credit for the queued amount**, like a withdrawal would; leaving the queue unfilled restores nothing.
+* **A switched off recorder refuses share movements:** every live vault was armed, so `getCohortSyncEnabled()` reading false on one means a disarm span, which we open only to move a paused vault to a new registry; until it reads true again, `transfer`, `transferFrom`, `joinQue`, a move and a bridge out of that vault revert with `CohortSyncDisabled`, while leaving, reducing and filling a queue order stay open.
 
 ### Reference: Every Read Function
 
@@ -384,6 +385,8 @@ The tables below list every read function a front end or an indexer can use, wit
 | `processedSyncMessageId(bytes32 _messageId) returns (bool)` | registry chain | Whether a CCIP sync message was already applied. |
 | `getCarry(address _srcVault, address _dstVault, address _user) returns (uint256 stagedAt, uint256[] payload)` | registry chain | A same chain move carry staged and not yet consumed (normally empty). |
 | `master() returns (address)`, `proposedMaster() returns (address)` | registry chain | The registry's master and a pending handover. |
+| `PREVIOUS_REGISTRY() returns (address)`, `setupFinalizedAt() returns (uint256)` | registry chain | The registry this one replaced and copied its records from, and when its setup and the import closed. |
+| `selectorToFacet(bytes4 _selector) returns (address)`, `proposedSelectorFacet(bytes4) returns (address)`, `selectorChangeQueuedAt(bytes4) returns (uint256)` | registry chain | Which facet of the registry serves a function, and any pending facet change with its three day clock. |
 
 #### Hub: Every View of `IReferralHub`
 
@@ -475,6 +478,8 @@ The tables list every event with its indexed fields marked and what a dashboard 
 | `SyncPeerProposed(uint64 indexed chainSelector, address indexed peer, uint256 queuedAt)`, `SyncPeerSet(uint64 indexed chainSelector, address indexed peer)`, `SyncPeerProposalCancelled(...)`, `SyncPeerRemoved(uint64 indexed chainSelector, address indexed peer)`, `SyncPeerQuarantined(uint64 indexed chainSelector)`, `SyncPeerQuarantineLifted(uint64 indexed chainSelector)` | The peer table, its timelock and braked lanes. |
 | `CcipRouterSet(address indexed router)`, `CcipRouterProposed(address indexed router, uint256 queuedAt)`, `CcipRouterProposalCancelled(address indexed router)`, `SyncGasLimitSet(uint64 gasLimit)`, `SyncSetupFinalized()`, `MaxSyncRankRaised(uint256 rank)` | The CCIP wiring and the rank bound. |
 | `PayoutHubProposed(address indexed hub, uint64 chainSelector, uint256 queuedAt)`, `PayoutHubSet(address indexed hub, uint64 chainSelector)`, `PayoutHubProposalCancelled(address indexed hub)` | The designation route to the hub. |
+| `ReferralRecordImported(address indexed user, address indexed referrer, uint256 key, address payout, uint256 payoutStamp)` | A user's record copied from the registry this one replaced, emitted when an import wrote a new or changed record, between the deploy of 2026-12-01 and the switch of 2026-12-05; a zero `referrer` is a user without a referrer, such as an owner who held only a payout designation. The users assigned before the switch carry their `ReferralAssigned` on the replaced registry, so a referral count reads that registry's events up to the switch and this registry's events after it. |
+| `SelectorsProposed(bytes4[] selectors, address indexed facet, uint256 executableAt)`, `SelectorUpdated(bytes4 indexed selector, address indexed facet)`, `SelectorProposalCancelled(bytes4 indexed selector)` | The registry's facet routing and its three day timelock. |
 
 #### Hub (Emitted by the Hub Diamond on Mainnet)
 

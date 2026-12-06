@@ -98,14 +98,18 @@ registry.events.ReferralCorrectionExecuted({ filter: { user: userAddress } })
 - **Nothing already paid changes.** Weeks priced under the old referrer stay with the old referrer.
 - **The registry can cancel too.** A mutual pair resolved by the registry drops the proposal and emits
   `ReferralCorrectionCancelled` with the registry as `cancelledBy`.
+- **Watch the registry the vault names.** Read it with `getReferralRegistry()`. A proposal left open on a registry
+  replaced on 2026-12-05 was not carried over and changes nothing.
 
 ## Addresses
 
 | Contract | Address | Chain |
 |---|---|---|
-| Referral registry | `0x294713C98E20F2120261201B7B74079bba2E3617` | Ethereum (rank 0) |
-| Referral registry | `0x15576bCE5a72566EbaeEBaB0D7b560Ef973C5767` | Base (rank 1) |
-| Referral registry | `0x8d2C71eCF741B1A6ca1797Cf6E6B67aC9e234Ad3` | Arbitrum (rank 2) |
-| Referral registry | `0xC97aCd3450e60962E1259e5cFd78Dc99d0D86753` | Robinhood (rank 3) |
+| Referral registry | `0x10784f5d59a6a3f58da1Bcdf6e41be8d85A8Ed3d` | Ethereum (rank 0) |
+| Referral registry | `0xb1413B9f72e856f2aA7a91d68e6bdF00A0149b60` | Base (rank 1) |
+| Referral registry | `0xE7A18B6296670284B78255Db25f3B4c98b885025` | Arbitrum (rank 2) |
+| Referral registry | `0x53Ee1c8476eD5F805866fC48f577BaF756BB50C9` | Robinhood (rank 3) |
 
-Read the registry from the vault with `getReferralRegistry()` rather than hardcoding it.
+Read the registry from the vault with `getReferralRegistry()` rather than hardcoding it. The registries listed here
+replaced the first registry of each chain on 2026-12-05 with the same functions, events and errors and with its
+records copied over; the earlier addresses serve no vault any more.

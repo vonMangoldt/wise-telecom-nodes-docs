@@ -50,7 +50,7 @@ The join runs in the same order as a World Mobile vault's rollout. The mainnet r
 * **[UI Integration](ui-integration.md):** the ten vault UI guides with their links, the referral UI guide, every view and event in reference tables, and which views for which screen.
 * **[Architecture for Developers](architecture.md):** components, the data flow from a deposit to a claim, registry keys and the merge rule, flush cursors and work caps, hub buckets, timelocks and levers, storage rules and events.
 * **[Safety and Known Findings](safety-and-known-findings.md):** the trust model and timelocks first, then every accepted review finding grouped by the question a reader would ask.
-* **[Addresses](addresses.md):** the vault diamonds, USD tokens and CCIP routers per chain, the four live registries, the hub with its facets and the reader, all from the configuration and broadcast records, and the vault facet rows that fill once the selector rounds execute.
+* **[Addresses](addresses.md):** the vault diamonds, USD tokens and CCIP routers per chain, the four live registries, the hub with its facets and the reader, all from the configuration and broadcast records, and the facet rows of every vault.
 * **[Frequently Asked Questions](faq.md):** short answers for depositors, referrers, integrators and reviewers, each linked to the chapter that explains it in full.
 
 ### Conclusion

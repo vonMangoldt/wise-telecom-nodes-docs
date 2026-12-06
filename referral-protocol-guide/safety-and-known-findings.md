@@ -18,7 +18,7 @@ The referral code was reviewed many times before its first deployment. Every fin
 
 ### What Waits Three Days?
 
-Every lane that lets a new party write is behind three days, public from the moment it is queued and cancellable until it runs: the vaults' selector routes and hook, registry and hub pointers; the registry's peers, router, payout hub route and new allowed vaults; the hub's selector changes and every grant through `proposeLeverChange` (allowing a reporter, setting the router, setting a flush or designation source, elevating a referrer). The correction lane waits three days by construction and the user may cancel at any time. Revocations never wait. The details are in [Timelocks and Master Levers](architecture.md#timelocks-and-master-levers).
+Every lane that lets a new party write is behind three days, public from the moment it is queued and cancellable until it runs: the vaults' selector routes and hook, registry and hub pointers; the registry's selector routes, peers, router, payout hub route and new allowed vaults; the hub's selector changes and every grant through `proposeLeverChange` (allowing a reporter, setting the router, setting a flush or designation source, elevating a referrer). The correction lane waits three days by construction and the user may cancel at any time. Revocations never wait. The details are in [Timelocks and Master Levers](architecture.md#timelocks-and-master-levers).
 
 ## Can Commission Be Lost?
 
@@ -98,7 +98,7 @@ Two users who assign each other on two different chains before the registries ex
 
 ### The Local Cycle Walk Cannot See a Ring Through Another Chain
 
-`_requireNoReferralCycle` walks the local `referrerOf` only, so a master assignment or two assignments on two chains can form a mutual pair that the local walks do not see. The merge dissolves such a pair by key the moment the syncs meet, exactly as for the deposit lane above, and the two wallet argument applies: a cycle longer than one hop is an offchain policy matter.
+`_requireNoReferralCycle` walks the local `referrerOf` only, so a master assignment or two assignments on two chains can form a mutual pair that the local walks do not see. The merge dissolves such a pair by key the moment the syncs meet, exactly as for the deposit lane above, and the two wallet argument applies: a cycle longer than one hop is an offchain policy matter. The walk also stops after the 32 referrers above the named one and accepts, so a ring of more than 33 addresses can close even on one chain. The bound keeps the cost of an assignment, a merge and a correction independent of the length of a referrer chain, and commission is paid one level up only, so closing a ring pays nothing beyond the commission each member earns on the stake of its own direct referee.
 
 ### One `reportSelf` Call Can Carry 104 Runs of 104 Weeks
 
