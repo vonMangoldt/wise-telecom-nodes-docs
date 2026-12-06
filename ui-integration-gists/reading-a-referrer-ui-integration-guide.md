@@ -108,7 +108,9 @@ vault.
 - **Decode the correction encoding.** A small `assignedAt` is not a 1970 timestamp.
 - **Show `effectiveReferrerOf` on a per vault screen.** During a flip the vault's book still belongs to the old
   referrer until the migration lands.
-- **Read, do not wait for events.** A repeat deposit emits no `ReferralAssigned`.
+- **Read, do not wait for events.** A repeat deposit emits no `ReferralAssigned`, and a user assigned before
+  2026-12-05 has its `ReferralAssigned` on the registry replaced that day; the current registry shows such a
+  user through `ReferralRecordImported(user, referrer, key, payout, payoutStamp)`.
 
 ## Addresses
 
@@ -117,9 +119,11 @@ vault.
 | Vault `usdc` | `0x7e1EFF4301defc24936470B30bd1c686D2a295dc` | Ethereum, Base, Arbitrum |
 | Vault `usdt` | `0x7e1EBE1D25367C6D3bC0aA72A1f00fC5320a05d7` | Ethereum, Base, Arbitrum |
 | Vault `usdg` | `0x7E1e77EDE1d3b67ee46d031FC7De9e1379856064` | Ethereum, Arbitrum, Robinhood |
-| Referral registry | `0x294713C98E20F2120261201B7B74079bba2E3617` | Ethereum (rank 0) |
-| Referral registry | `0x15576bCE5a72566EbaeEBaB0D7b560Ef973C5767` | Base (rank 1) |
-| Referral registry | `0x8d2C71eCF741B1A6ca1797Cf6E6B67aC9e234Ad3` | Arbitrum (rank 2) |
-| Referral registry | `0xC97aCd3450e60962E1259e5cFd78Dc99d0D86753` | Robinhood (rank 3) |
+| Referral registry | `0x10784f5d59a6a3f58da1Bcdf6e41be8d85A8Ed3d` | Ethereum (rank 0) |
+| Referral registry | `0xb1413B9f72e856f2aA7a91d68e6bdF00A0149b60` | Base (rank 1) |
+| Referral registry | `0xE7A18B6296670284B78255Db25f3B4c98b885025` | Arbitrum (rank 2) |
+| Referral registry | `0x53Ee1c8476eD5F805866fC48f577BaF756BB50C9` | Robinhood (rank 3) |
 
-Read the registry from the vault with `getReferralRegistry()` rather than hardcoding it.
+Read the registry from the vault with `getReferralRegistry()` rather than hardcoding it. The registries listed here
+replaced the first registry of each chain on 2026-12-05 with the same functions, events and errors and with its
+records copied over; the earlier addresses serve no vault any more.

@@ -12,7 +12,7 @@ This chapter covers what you do and what it means for you. What your referrer ea
 
 You name a referrer by depositing through one of the referral deposit entrypoints of a vault: `depositWithReferral`, `depositAndClaimInterestWithReferral`, `depositAndCompoundInterestWithReferral`, or their Permit2 twins. Connect your wallet, open the deposit screen, enter the referrer address (or follow a referral link that fills it in) and confirm. The assignment runs first and the deposit follows as a plain deposit. You use a referral entrypoint only once: from then on every plain deposit, compound, move or bridge of yours credits the recorded referrer by itself, and no later call needs a referrer argument.
 
-**The assignment is written once.** The first referrer you name is recorded in the chain's referral registry and shared by every vault on that chain. A later deposit that names a different referrer is accepted as a deposit and the referrer argument is ignored. A zero referrer or your own address reverts. A vault, the registry or the hub can never be a referrer, and a referrer whose own referral chain leads back to you is refused, so two accounts cannot refer each other.
+**The assignment is written once.** The first referrer you name is recorded in the chain's referral registry and shared by every vault on that chain. A later deposit that names a different referrer is accepted as a deposit and the referrer argument is ignored. A zero referrer or your own address reverts. A vault, the registry or the hub can never be a referrer, and a referrer whose own referral chain leads back to you within the 32 referrers above it is refused, so two accounts cannot refer each other.
 
 ### The Referral Link:
 
@@ -49,6 +49,8 @@ Only if you refer others. Your own stake never earns commission for anyone, but 
 ### What Do Moves and Bridges Do?
 
 A move between two vaults of the same product on the same chain and a bridge to your own address on another chain keep your referrer's credit, with exactly the age it had. A transfer to another address, a withdrawal through the queue and a burn end the credit for the amount that left; a new deposit builds it again. None of this changes your own balance or interest.
+
+While a vault's recorder is switched off after it was armed, a transfer, a queue join, a move out and a bridge out of that vault revert with `CohortSyncDisabled`, and a move into it reverts the same way, because the recorder could not follow the stake. We switch a recorder off only to move a paused vault to a new registry, as on 2026-12-05, when the vaults were paused for about two hours, and switch it back on when the move is done. Leaving or reducing a queue order and filling one stay open throughout, and a bridge message that arrives in that time carrying referral credit is not lost: it can be delivered again once the recorder is back on.
 
 ### What if I Join the Exit Queue?
 
