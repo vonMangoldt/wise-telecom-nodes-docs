@@ -2,6 +2,8 @@
 
 The public documentation of the Wise Telecom Nodes vaults and their referral commission system.
 
+For a short overview of the pools for depositors, with live rates and an earnings calculator, see the unofficial page [telecomyield.com](https://telecomyield.com/).
+
 ## View the Website
 
 The guide is a website in one file, `index.html` at the root of this repository. It needs no server, no build step and no internet connection once you have the file.
